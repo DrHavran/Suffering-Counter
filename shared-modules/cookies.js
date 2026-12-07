@@ -1,7 +1,6 @@
 import { dayMapping } from "./config.js";
 
-const COOKIE_NAME = "noSeminarDay";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+const STORAGE_KEY = "noSeminarDay";
 
 // Days that actually contain a seminar lesson in schedule.json
 // Pondělí (1), Úterý (2), Čtvrtek (4)
@@ -12,16 +11,13 @@ const SEMINAR_DAY_INDICES = [1, 2, 4];
 const DEFAULT_NO_SEMINAR_DAY = 1;
 
 
-/* ---------- COOKIE HELPERS ---------- */
+/* ---------- STORAGE HELPERS ---------- */
 
 export function getNoSeminarDay() {
-    const match = document.cookie.match(
-        new RegExp("(?:^|; )" + COOKIE_NAME + "=([^;]*)")
-    );
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === null) return DEFAULT_NO_SEMINAR_DAY;
 
-    if (!match) return DEFAULT_NO_SEMINAR_DAY;
-
-    const value = Number(decodeURIComponent(match[1]));
+    const value = Number(stored);
 
     return SEMINAR_DAY_INDICES.includes(value)
         ? value
@@ -30,9 +26,7 @@ export function getNoSeminarDay() {
 
 
 export function setNoSeminarDay(dayIndex) {
-    document.cookie =
-        `${COOKIE_NAME}=${dayIndex}; ` +
-        `max-age=${COOKIE_MAX_AGE}; path=/`;
+    localStorage.setItem(STORAGE_KEY, String(dayIndex));
 }
 
 
